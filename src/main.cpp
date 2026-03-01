@@ -1,12 +1,12 @@
-#include "Arduino.h"
+#include <Arduino.h>
 #include <EEPROM.h>
 #include <esp_camera.h>
 #include <FS.h>
 #include <SD_MMC.h>
-
-#define CAMERA_MODEL_AI_THINKER
+#include <WiFi.h>
 
 #include "camera_pins.h"
+#include "secrets.h"
 
 #define RED_LED_PIN 33
 #define GPIO12_PIN 12
@@ -26,6 +26,8 @@ static void gpio12PinInterrupt() {
         pulseDuration = pulseEnd - pulseBegin;
     }
 }
+
+void startCameraServer();
 
 void setup() {
     Serial.begin(115200);
@@ -86,6 +88,12 @@ void setup() {
     }
 
     EEPROM.begin(EEPROM_SIZE);
+
+    WiFiClass::mode(WIFI_AP);
+    WiFi.softAPConfig(IPAddress(192, 168, 32, 1), IPAddress(192, 168, 32, 1), IPAddress(255, 255, 255, 0));
+    WiFi.softAP(ssid, password);
+
+    startCameraServer();
 
     digitalWrite(RED_LED_PIN, HIGH);
 }
